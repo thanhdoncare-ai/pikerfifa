@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EA FC / FIFA Random Picker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
+
+  <div class="max-w-xl w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
+    <div class="text-center space-y-1">
+      <h1 class="text-3xl font-extrabold text-emerald-400 uppercase tracking-wider">⚽ EA FC / FIFA Picker</h1>
+      <p class="text-slate-400 text-sm">Công cụ chọn đội bóng & tạo kèo đấu ngẫu nhiên</p>
+    </div>
+
+    <div class="flex bg-slate-800 p-1 rounded-xl">
+      <button id="tabSingle" onclick="switchMode('single')" class="flex-1 py-2 rounded-lg font-bold text-sm bg-emerald-500 text-slate-950 transition">Chọn 1 Đội</button>
+      <button id="tabVersus" onclick="switchMode('versus')" class="flex-1 py-2 rounded-lg font-bold text-sm text-slate-400 transition">Kèo Solo 1v1</button>
+    </div>
+
+    <div id="singleControls" class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-400 uppercase mb-2">Lọc theo số sao</label>
+        <select id="starFilter" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="all">Tất cả các đội</option>
+          <option value="5">5 ⭐ (Real Madrid, Man City, Bayern...)</option>
+          <option value="4.5">4.5 ⭐ (Arsenal, Leverkusen, PSG...)</option>
+          <option value="4">4 ⭐ (Aston Villa, Roma, Benfica...)</option>
+        </select>
+      </div>
+
+      <button onclick="pickSingleTeam()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-3.5 rounded-xl shadow-lg shadow-emerald-500/20 transition active:scale-95">
+        🎲 PICK ĐỘI NGẪU NHIÊN
+      </button>
+    </div>
+
+    <div id="versusControls" class="hidden space-y-4">
+      <button onclick="pickVersusMatch()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-3.5 rounded-xl shadow-lg shadow-amber-500/20 transition active:scale-95">
+        ⚔️ TẠO KÈO ĐẤU 1V1
+      </button>
+    </div>
+
+    <div id="resultContainer" class="bg-slate-950 border border-slate-800 rounded-xl p-6 text-center min-h-[120px] flex items-center justify-center">
+      <span id="resultText" class="text-xl font-bold text-slate-500">Nhấn nút để bắt đầu!</span>
+    </div>
+  </div>
+
+  <script>
+    const teams = [
+      { name: "Real Madrid", stars: "5" },
+      { name: "Manchester City", stars: "5" },
+      { name: "FC Bayern München", stars: "5" },
+      { name: "FC Barcelona", stars: "5" },
+      { name: "Liverpool", stars: "5" },
+      { name: "Inter Milan", stars: "5" },
+      { name: "Arsenal", stars: "4.5" },
+      { name: "Paris Saint-Germain", stars: "4.5" },
+      { name: "Bayer Leverkusen", stars: "4.5" },
+      { name: "Borussia Dortmund", stars: "4.5" },
+      { name: "Atletico Madrid", stars: "4.5" },
+      { name: "Juventus", stars: "4.5" },
+      { name: "AC Milan", stars: "4.5" },
+      { name: "Manchester United", stars: "4.5" },
+      { name: "Tottenham Hotspur", stars: "4.5" },
+      { name: "Aston Villa", stars: "4" },
+      { name: "AS Roma", stars: "4" },
+      { name: "Marseille", stars: "4" },
+      { name: "Benfica", stars: "4" },
+      { name: "Sporting CP", stars: "4" }
+    ];
+
+    let currentMode = 'single';
+
+    function switchMode(mode) {
+      currentMode = mode;
+      const tabSingle = document.getElementById('tabSingle');
+      const tabVersus = document.getElementById('tabVersus');
+      const singleControls = document.getElementById('singleControls');
+      const versusControls = document.getElementById('versusControls');
+      const resultText = document.getElementById('resultText');
+
+      if (mode === 'single') {
+        tabSingle.className = "flex-1 py-2 rounded-lg font-bold text-sm bg-emerald-500 text-slate-950 transition";
+        tabVersus.className = "flex-1 py-2 rounded-lg font-bold text-sm text-slate-400 transition";
+        singleControls.classList.remove('hidden');
+        versusControls.classList.add('hidden');
+        resultText.innerHTML = "Nhấn nút để bắt đầu!";
+      } else {
+        tabVersus.className = "flex-1 py-2 rounded-lg font-bold text-sm bg-amber-500 text-slate-950 transition";
+        tabSingle.className = "flex-1 py-2 rounded-lg font-bold text-sm text-slate-400 transition";
+        versusControls.classList.remove('hidden');
+        singleControls.classList.add('hidden');
+        resultText.innerHTML = "Nhấn nút để tạo trận đấu!";
+      }
+    }
+
+    function pickSingleTeam() {
+      const star = document.getElementById('starFilter').value;
+      const filtered = star === 'all' ? teams : teams.filter(t => t.stars === star);
+      const resultText = document.getElementById('resultText');
+
+      let step = 0;
+      const interval = setInterval(() => {
+        const rand = filtered[Math.floor(Math.random() * filtered.length)];
+        resultText.className = "text-2xl font-black text-slate-400";
+        resultText.innerText = rand.name;
+        step++;
+        if (step > 12) {
+          clearInterval(interval);
+          const finalTeam = filtered[Math.floor(Math.random() * filtered.length)];
+          resultText.className = "text-3xl font-black text-emerald-400";
+          resultText.innerText = finalTeam.name;
+        }
+      }, 60);
+    }
+
+    function pickVersusMatch() {
+      const resultText = document.getElementById('resultText');
+      let step = 0;
+      const interval = setInterval(() => {
+        const t1 = teams[Math.floor(Math.random() * teams.length)].name;
+        const t2 = teams[Math.floor(Math.random() * teams.length)].name;
+        resultText.className = "text-lg font-bold text-slate-400";
+        resultText.innerText = ${t1} VS ${t2};
+        step++;
+        if (step > 15) {
+          clearInterval(interval);
+          let idx1 = Math.floor(Math.random() * teams.length);
+          let idx2 = Math.floor(Math.random() * teams.length);
+          while (idx1 === idx2) idx2 = Math.floor(Math.random() * teams.length);
+          
+          resultText.className = "w-full";
+          resultText.innerHTML = `
+            <div class="grid grid-cols-3 gap-2 items-center w-full">
+              <div class="text-emerald-400 font-extrabold text-base md:text-lg">${teams[idx1].name}</div>
+              <div class="text-xs text-amber-400 bg-slate-900 border border-amber-500/30 py-1 rounded-md font-bold uppercase">VS</div>
+              <div class="text-rose-400 font-extrabold text-base md:text-lg">${teams[idx2].name}</div>
+            </div>
+          `;
+        }
+      }, 60);
+    }
+  </script>
+</body>
+</html>
